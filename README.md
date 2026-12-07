@@ -1,5 +1,7 @@
 # Runways in Use
 
+> **📦 Archived project.** The hosted service at runwaysinuse.com ran from late 2025 until April 2026 and has been shut down; the domain now shows a static archive page. This repository is kept for reference and is no longer maintained. Issues and pull requests are not being accepted. You're welcome to fork it and run your own instance under the terms of the license.
+
 A real-time system that parses D-ATIS data to determine active runway configurations at US airports, filling what I have always considered to be a gap in aviation data APIs.
 
 ## Problem Statement
@@ -11,76 +13,18 @@ While weather data is readily available via API, runway direction information (w
 
 ## About This Repository
 
-This repository contains a stable, self-contained version of the system that you can run locally or deploy yourself. It uses regex-based parsing and is intentionally frozen to keep the setup straightforward.
+This repository contains a stable, self-contained version of the system that you can run locally or deploy yourself. It uses regex-based parsing and was intentionally frozen to keep the setup straightforward.
 
-**If you just want runway data, use the free API at [runwaysinuse.com](https://runwaysinuse.com)**—no setup required.
-
-The live service includes additional features not in this repo:
+The hosted service at runwaysinuse.com, now retired, also had features that are not in this repo:
 - **ML-enhanced parsing** (T5-small model trained on 6,837+ samples, 96.4% accuracy)
-- **Human review system** for continuous accuracy improvement
-- **CDN caching** and production optimizations
+- **Daily review digest** and automatic reuse of past corrections
 - **Metrics dashboard** with system performance data
-
-Use this repo if you want to run your own instance or understand how the system works.
 
 ---
 
-## Live Service
+## The Hosted Service (Retired)
 
-**Dashboard**: [runwaysinuse.com/dashboard](https://runwaysinuse.com/dashboard)
-**API Documentation**: [runwaysinuse.com/docs](https://runwaysinuse.com/docs)
-
-The service collects D-ATIS data every 5 minutes from 76 major US airports and parses runway assignments automatically.
-
-### API Usage
-
-#### Get All Airports
-```bash
-curl https://runwaysinuse.com/api/v1/airports
-```
-
-#### Get Runway Configuration
-```bash
-curl https://runwaysinuse.com/api/v1/runway/KSEA
-```
-
-#### Response Example
-```json
-{
-  "airport": "KSEA",
-  "timestamp": "2025-12-14T20:15:00Z",
-  "information_letter": "J",
-  "arriving_runways": ["16L", "16R"],
-  "departing_runways": ["16L"],
-  "traffic_flow": "SOUTH",
-  "configuration_name": "South Flow",
-  "confidence": 1.0,
-  "last_updated": "2025-12-13T13:00:01Z"
-}
-```
-
-#### All Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/v1/airports` | All airports with current configs |
-| `GET /api/v1/runway/{code}` | Single airport runway config |
-| `GET /api/v1/runway/{code}/history` | Configuration change history |
-| `GET /api/v1/runways` | All current runway configs |
-| `GET /api/v1/status` | System health and statistics |
-| `GET /health` | Health check |
-
-Full API documentation with interactive examples: [runwaysinuse.com/docs](https://runwaysinuse.com/docs)
-
-### Dashboards
-
-**Main Dashboard** — [runwaysinuse.com/dashboard](https://runwaysinuse.com/dashboard)
-
-Real-time view of all monitored airports showing current runway configurations, traffic flow directions, time since last configuration change, and parsing confidence levels.
-
-**Metrics Dashboard** — [runwaysinuse.com/metrics](https://runwaysinuse.com/metrics) *(production only)*
-
-System performance metrics including parsing accuracy, data freshness, and collection statistics. This dashboard is not included in the self-hosted version.
+From late 2025 to April 2026, runwaysinuse.com ran this system as a free public API and dashboard. It collected D-ATIS data every 5 minutes from 76 major US airports and parsed the runway assignments automatically. It was shut down once it had met its goals, to stop paying the hosting costs. The API it served is the same `/api/v1/` API you get by self-hosting, described below.
 
 ---
 
@@ -103,9 +47,18 @@ docker-compose logs -f
 curl http://localhost:8000/api/v1/runway/KSEA
 ```
 
-### Local API Endpoints
+### API Endpoints
 
-The self-hosted version uses the same `/api/v1/` endpoints as the live service.
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/v1/airports` | All airports with current configs |
+| `GET /api/v1/runway/{code}` | Single airport runway config |
+| `GET /api/v1/runway/{code}/history` | Configuration change history |
+| `GET /api/v1/runways` | All current runway configs |
+| `GET /api/v1/status` | System health and statistics |
+| `GET /health` | Health check |
+
+Interactive API documentation is served at `http://localhost:8000/docs`.
 
 ```bash
 # Get runway configuration
@@ -227,7 +180,7 @@ When you submit a correction:
 1. Current (this repo): Rule-based regex patterns (85-90% accuracy)
 2. With human review: Learned corrections improve accuracy
 3. Next: NLP with spaCy + learned patterns (90-95% accuracy)
-4. Production (runwaysinuse.com): Fine-tuned T5-small (96.4% accuracy)
+4. Hosted service (runwaysinuse.com, retired): Fine-tuned T5-small (96.4% accuracy)
 
 **Accuracy Monitoring:**
 ```sql
@@ -291,7 +244,7 @@ The system uses pattern matching to identify runway assignments:
 **Departure Patterns:** "DEPARTURE", "TAKEOFF", "DEP RWY"
 **Combined Patterns:** "RWYS IN USE", "LANDING AND DEPARTING"
 
-The live service adds an ML fallback (T5-small) for edge cases the regex patterns miss.
+The hosted service added an ML fallback (T5-small) for edge cases the regex patterns miss.
 
 ### Traffic Flow Detection
 
@@ -337,17 +290,7 @@ KATL, KCLE, KCLT, KCVG, KDEN, KDFW, KDTW, KMCO, KMIA, KMSP, KPHL, KPIT, KTPA
 
 ## Contributing
 
-**Use the Human Review Dashboard:**
-1. Visit `http://localhost:8000/review`
-2. Review items with low confidence or missing data
-3. Correct runway assignments
-4. Your corrections automatically improve future parsing
-
-**Other Contributions:**
-- Collect ATIS samples with unusual patterns
-- Add regex patterns for new phrases
-- Test with diverse airport configurations
-- Report parsing issues via GitHub
+This project is archived and is not accepting issues or pull requests. If you'd like to build on it, fork the repository. The Human Review Dashboard (`http://localhost:8000/review`) is the quickest way to improve parsing accuracy on your own instance.
 
 ---
 
@@ -363,9 +306,7 @@ Licensed under [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licens
 
 ## Support
 
-For issues or questions:
-- Open an issue on GitHub
-- API documentation: [runwaysinuse.com/docs](https://runwaysinuse.com/docs) or `http://localhost:8000/docs`
+This project is no longer maintained, so no support is available. On a self-hosted instance, the API documentation is at `http://localhost:8000/docs`.
 
 ---
 
